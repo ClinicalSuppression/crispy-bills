@@ -80,7 +80,17 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
+            9.0.321
+
+      - name: Pin SDK for Android builds
+        if: inputs.target != 'windows'
+        shell: pwsh
+        run: |
+          if (-not (Select-String -LiteralPath 'CrispyBills.Mobile.Android/CrispyBills.Mobile.Android.csproj' -SimpleMatch 'CrispyAndroidOnly' -Quiet)) {
+            throw 'This tagged Android source predates the Android-only build fix; use a newer reviewed tag.'
+          }
+          dotnet new globaljson --sdk-version 9.0.321 --roll-forward disable
+          if ($LASTEXITCODE -ne 0 -or (dotnet --version) -ne '9.0.321') { throw 'Expected SDK 9.0.321' }
 
       - name: Set up Java 17
         if: inputs.target != 'windows'
@@ -116,7 +126,7 @@ jobs:
           $keystore = Join-Path $env:RUNNER_TEMP 'crispy-release.keystore'
           try {
             [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
-            dotnet publish './CrispyBills.Mobile.Android/CrispyBills.Mobile.Android.csproj' -f net9.0-android -c Release -o './artifacts/publish/ci/net9.0-android' -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" "-p:AndroidSigningStorePass=$env:ANDROID_KEYSTORE_PASSWORD" "-p:AndroidSigningKeyAlias=$env:ANDROID_KEY_ALIAS" "-p:AndroidSigningKeyPass=$env:ANDROID_KEY_PASSWORD"
+            dotnet publish './CrispyBills.Mobile.Android/CrispyBills.Mobile.Android.csproj' -f net9.0-android -p:CrispyAndroidOnly=true -c Release -o './artifacts/publish/ci/net9.0-android' -p:AndroidPackageFormats=apk -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" "-p:AndroidSigningStorePass=$env:ANDROID_KEYSTORE_PASSWORD" "-p:AndroidSigningKeyAlias=$env:ANDROID_KEY_ALIAS" "-p:AndroidSigningKeyPass=$env:ANDROID_KEY_PASSWORD"
             if ($LASTEXITCODE -ne 0) { throw 'Android publish failed.' }
             $apk = @(Get-ChildItem './artifacts/publish/ci/net9.0-android' -File -Recurse -Filter '*-Signed.apk')
             if ($apk.Count -ne 1 -or $apk[0].Length -le 0) { throw 'Expected exactly one nonempty signed APK.' }
