@@ -131,7 +131,9 @@ I run the full regression script with:
 powershell -NoProfile -ExecutionPolicy Bypass -File "tools\test_all_functions.ps1"
 ```
 
-I now use [Release Build (Windows + Android)](https://github.com/ClinicalSuppression/crispy-bills/actions/workflows/release-build.yml) to build versioned downloads directly for GitHub Releases. I select an existing tag, choose Windows, Android, or both, and use `verify-only` first. For distribution I choose `draft` or `publish`. The workflow never uploads temporary Actions artifacts or replaces existing assets; Android releases require configured signing secrets.\n\nMy older local release wizard is still available at `tools/release/wizard.ps1`. A typical dry run, from the repository root:
+I now use [Release Build (Windows + Android)](https://github.com/ClinicalSuppression/crispy-bills/actions/workflows/release-build.yml) to build versioned downloads directly for GitHub Releases. I select an existing tag, choose Windows, Android, or both, and use `verify-only` first. For distribution I choose `draft` or `publish`. The workflow never uploads temporary Actions artifacts or replaces existing assets; Android releases require configured signing secrets.
+
+My older local release wizard is still available at `tools/release/wizard.ps1`. A typical dry run, from the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\tools\release\wizard.ps1" -DryRun

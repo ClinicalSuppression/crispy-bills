@@ -17,3 +17,11 @@ obj/
 .vscode/
 artifacts/
 tools/publish/
+# Generated test output and local signing inputs
+/auto_test_roundtrip.txt
+**/TestResults/
+/tools/release/pester_test
+/signing/
+*.keystore
+*.jks
+/play-service-account.json
