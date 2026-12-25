@@ -1,15 +1,65 @@
-# Crispy_Bills
+<div align="center">
+  <a href="https://github.com/ClinicalSuppression/crispy-bills">
+    <img src="images/logo.png" alt="Logo" width="80" height="80">
+  </a>
 
-Crispy_Bills is a local-first bill manager with a Windows desktop app (WPF, .NET 8) and companion apps built with .NET MAUI (.NET 9), including Android. It helps track monthly bills, recurring entries, and yearly planning with SQLite-backed data.
+<h3 align="center">Crispy_Bills</h3>
 
-## What This Repository Includes
+  <p align="center">
+    A local-first bill manager with a Windows desktop app and companion mobile apps.
+    <br />
+    <a href="https://github.com/ClinicalSuppression/crispy-bills"><strong>Explore the docs »</strong></a>
+    <br />
+    <br />
+    <a href="https://github.com/ClinicalSuppression/crispy-bills/issues">Report Bug</a>
+    ·
+    <a href="https://github.com/ClinicalSuppression/crispy-bills/issues">Request Feature</a>
+  </p>
+</div>
+
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![project_license][license-shield]][license-url]
+
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#built-with">Built With</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+      </ul>
+    </li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
+
+## About The Project
+
+I built Crispy_Bills as a local-first bill manager. It helps me track monthly bills, recurring entries, and yearly planning with SQLite-backed data.
+
+My repo includes:
 
 - Desktop app: .NET 8 WPF (`CrispyBills.csproj`)
-- Mobile app: .NET MAUI (`CrispyBills.Mobile.Android`; Android is the primary documented target—the project also lists iOS, Mac Catalyst, and Windows when building on Windows)
+- Mobile app: .NET MAUI (`CrispyBills.Mobile.Android`; Android is the primary documented target, and the project also lists iOS, Mac Catalyst, and Windows when building on Windows)
 - Parity tests and utility scripts for validation and regression
 - Local release automation for build, release artifact generation, and GitHub publish
 
-## Key Features
+Features I list for it:
 
 - Year/month bill tracking with inline edits
 - Undo/redo, light/dark theme, and grid editing options such as font size (desktop)
@@ -21,162 +71,29 @@ Crispy_Bills is a local-first bill manager with a Windows desktop app (WPF, .NET
 - CSV import/export and verification tooling
 - Mobile: search and category filters, bill templates, year archive, export, and optional diagnostics logging
 
-## Requirements
+By default, my user data is under `%USERPROFILE%\Documents\CrispyBills`. That includes yearly databases, the notes database, backups, and test artifacts.
 
-- Windows (desktop app and typical Android dev/publish workflow)
-- .NET SDK 8 or newer for the WPF project (`net8.0-windows` in `CrispyBills.csproj`)
-- .NET SDK 9 with the **.NET MAUI** workload for the mobile project (`net9.0-android` and other targets in `CrispyBills.Mobile.Android.csproj`; install with `dotnet workload install maui` if needed)
-- For Android build/publish:
-	- OpenJDK under `%LOCALAPPDATA%\Programs\OpenJDK`
-	- Android SDK under `%LOCALAPPDATA%\Android\Sdk`
-	- Android application ID: `com.crispybills.mobile.android`
-- For publish-to-GitHub flow:
-	- Git
-	- GitHub CLI (`gh`) authenticated with `repo` scope
+### Built With
 
-## Quick Start (Desktop)
+* [![C#][CSharp-shield]][CSharp-url]
+* [![.NET][NET-shield]][NET-url]
+* [![SQLite][SQLite-shield]][SQLite-url]
 
-Build solution (WPF app and `CrispyBills.Mobile.ParityTests` only—the MAUI project is not in the solution file):
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-```powershell
-dotnet build CrispyBills.sln
-```
+## Getting Started
 
-Run desktop app from Debug output:
+### Prerequisites
 
-```powershell
-Start-Process -FilePath "bin\Debug\net8.0-windows\CrispyBills.exe" -WorkingDirectory "$PWD"
-```
+* Windows (desktop app and typical Android dev/publish workflow)
+* .NET SDK 8 or newer for the WPF project (`net8.0-windows` in `CrispyBills.csproj`)
+* .NET SDK 9 with the .NET MAUI workload for the mobile project (`net9.0-android` and other targets in `CrispyBills.Mobile.Android.csproj`; install with `dotnet workload install maui` if needed)
+* For Android build/publish: OpenJDK under `%LOCALAPPDATA%\Programs\OpenJDK`, Android SDK under `%LOCALAPPDATA%\Android\Sdk`, and Android application ID `com.crispybills.mobile.android`
+* For the publish-to-GitHub flow: Git, and GitHub CLI (`gh`) authenticated with `repo` scope
 
-## Building the Mobile App
+### Installation
 
-The MAUI project lives at `CrispyBills.Mobile.Android\CrispyBills.Mobile.Android.csproj` and is **not** included in `CrispyBills.sln`. Build or publish it with `dotnet` as below (paths assume your current directory is the repository root).
-
-### Android (CLI)
-
-Build Android:
-
-```powershell
-$jdkPath=(Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\OpenJDK') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
-$sdkPath=Join-Path $env:LOCALAPPDATA 'Android\Sdk'
-dotnet build '.\CrispyBills.Mobile.Android\CrispyBills.Mobile.Android.csproj' -f net9.0-android -c Release -p:JavaSdkDirectory="$jdkPath" -p:AndroidSdkDirectory="$sdkPath"
-```
-
-### Publish Android APK
-
-```powershell
-$jdkPath=(Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\OpenJDK') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
-$sdkPath=Join-Path $env:LOCALAPPDATA 'Android\Sdk'
-dotnet publish '.\CrispyBills.Mobile.Android\CrispyBills.Mobile.Android.csproj' -f net9.0-android -c Release -o '.\artifacts\publish\ci\net9.0-android' -p:AndroidPackageFormats=apk -p:JavaSdkDirectory="$jdkPath" -p:AndroidSdkDirectory="$sdkPath"
-```
-
-Other target frameworks in the same project (for example `net9.0-ios` on a Mac) follow the usual `dotnet build` / `dotnet publish` `-f` workflow for that platform.
-
-## VS Code Task Flows
-
-Main task groups:
-
-- Build: `build windows`, `build mobile`, `build both`
-- Release artifacts only: `release windows`, `release mobile`, `release both`
-- Full publish: `publish windows`, `publish mobile`, `publish both`
-- Publish dry-run: `publish windows (dryrun)`, `publish mobile (dryrun)`, `publish both (dryrun)`
-
-Recommended sequence before a real release:
-
-1. Run `publish both (dryrun)`
-2. Run `publish both`
-
-## Release Wizard
-
-The repository also includes an interactive release wizard at `tools/release/wizard.ps1`.
-
-Typical dry-run (from repository root):
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File ".\tools\release\wizard.ps1" -DryRun
-```
-
-Useful wizard flags:
-
-- `-AutoConfirm` selects non-interactive defaults for prompts that support it.
-- `-RequireCleanTree` opts out of the wizard's default dirty-tree allowance and enforces a clean working tree where supported.
-- `-NoCommit` disables wizard-managed commit steps and tells publish wrappers not to auto-commit dirty working-tree changes.
-
-Wizard contract:
-
-1. The wizard coordinates selection, prompts, parameter forwarding, and publish commit-choice collection.
-2. The publish scripts remain responsible for release-affecting operations such as performing the pre-publish auto-commit, release commit/tag creation, push, and GitHub release upload.
-3. Before publish tasks, the wizard runs `recover-missing-release.ps1` in advisory dry-run mode so recovery issues are surfaced without mutating remote release state.
-
-## Local Publish Automation Behavior
-
-On a real publish, scripts do the following:
-
-1. Preflight checks (auth, branch, remote, working tree policy)
-2. Semantic version resolution from commit history
-3. Changelog/release notes generation
-4. Artifact build (desktop exe + android apk)
-5. Release commit and tag creation
-6. Atomic git push of branch and tag
-7. GitHub release creation and artifact upload (with retries)
-
-Safety and diagnostics:
-
-- No-op when no new commits exist since latest tag
-- Dry-run synthetic version fallback when semantic bump is unavailable
-- Warning/error counts printed at script end
-- Multi-line root failure details printed on publish errors
-- Rollback avoids destructive local reset when remote already changed
-- Publish fetches tags before version resolution and refuses to reuse an existing computed tag
-- If remote push succeeds but release creation fails, publish attempts automatic release recovery
-
-Release consistency note:
-
-- Semantic versioning uses git commit history and tags, not the GitHub release list.
-- If tags and release objects ever drift (for example tag exists without release), backfill missing releases first.
-- Backfill format:
-
-```powershell
-gh release create vX.Y.Z --title vX.Y.Z --notes-file artifacts/logs/release-notes-vX.Y.Z.md <artifact1> <artifact2>
-```
-
-## Testing and Validation
-
-Full regression script:
-
-- `tools/test_all_functions.ps1`
-
-Example:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "tools\test_all_functions.ps1"
-```
-
-Additional helpers:
-
-- `tools/apply_testdbs.ps1`
-- `tools/compare_export_db.py`
-
-Detailed guides:
-
-- `docs/TESTING.md`
-- `docs/RELEASE_AUTOMATION_PLAN.md`
-- `docs/ANDROID_SIGNING.md`
-- `docs/PLAY_UPLOAD.md`
-
-## Data Location
-
-By default, user data is under:
-
-- `%USERPROFILE%\Documents\CrispyBills`
-
-This includes yearly databases, notes database, backups, and test artifacts.
-
-## Installation
-
-### Terminal / CLI (Source)
-
-Clone the repository and build the desktop app from source:
+Terminal / CLI (source). I clone the repo and build the desktop app from source:
 
 ```powershell
 git clone https://github.com/ClinicalSuppression/crispy-bills.git
@@ -185,14 +102,101 @@ dotnet build CrispyBills.sln
 Start-Process -FilePath "bin\Debug\net8.0-windows\CrispyBills.exe" -WorkingDirectory "$PWD"
 ```
 
-### Windows Installer
+Windows installer: download the latest installer (`crispybills-vX.Y.Z-win-x64.exe`) from the [Releases](https://github.com/ClinicalSuppression/crispy-bills/releases) page and run it.
 
-Download the latest installer (`crispybills-vX.Y.Z-win-x64.exe`) from the [Releases](https://github.com/ClinicalSuppression/crispy-bills/releases) page and run it to install Crispy_Bills on your machine.
+Android: download the latest APK (`crispybills-vX.Y.Z-android.apk`) from the [Releases](https://github.com/ClinicalSuppression/crispy-bills/releases) page and install it on my Android device.
 
-### Android
+The MAUI project is not included in `CrispyBills.sln`. I build it on its own:
 
-Download the latest APK (`crispybills-vX.Y.Z-android.apk`) from the [Releases](https://github.com/ClinicalSuppression/crispy-bills/releases) page and install it on your Android device.
+```powershell
+$jdkPath=(Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\OpenJDK') -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
+$sdkPath=Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+dotnet build '.\CrispyBills.Mobile.Android\CrispyBills.Mobile.Android.csproj' -f net9.0-android -c Release -p:JavaSdkDirectory="$jdkPath" -p:AndroidSdkDirectory="$sdkPath"
+```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Usage
+
+I build the solution (WPF app and `CrispyBills.Mobile.ParityTests` only; the MAUI project is not in the solution file) and run the desktop app from the Debug output:
+
+```powershell
+dotnet build CrispyBills.sln
+Start-Process -FilePath "bin\Debug\net8.0-windows\CrispyBills.exe" -WorkingDirectory "$PWD"
+```
+
+I run the full regression script with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "tools\test_all_functions.ps1"
+```
+
+I also include an interactive release wizard at `tools/release/wizard.ps1`. A typical dry run, from the repository root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\tools\release\wizard.ps1" -DryRun
+```
+
+Guides I keep in the repo: `docs/TESTING.md`, `docs/RELEASE_AUTOMATION_PLAN.md`, `docs/ANDROID_SIGNING.md`, and `docs/PLAY_UPLOAD.md`.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Roadmap
+
+I have not published a roadmap for this project in this repo.
+
+See the [open issues](https://github.com/ClinicalSuppression/crispy-bills/issues) for a full list of proposed features (and known issues).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Contributing
+
+Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+
+If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
+Don't forget to give the project a star! Thanks again!
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## License
 
-Crispy Bills is distributed under the [PolyForm Noncommercial License 1.0.0](./LICENSE), copyright (c) 2026 ClinicalSuppression.
+Distributed under the PolyForm Noncommercial License 1.0.0. See `LICENSE` for more information.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Contact
+
+Chris Miller - chrispm84@gmail.com
+
+Project Link: [https://github.com/ClinicalSuppression/crispy-bills](https://github.com/ClinicalSuppression/crispy-bills)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Acknowledgments
+
+* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+[contributors-shield]: https://img.shields.io/github/contributors/ClinicalSuppression/crispy-bills.svg?style=for-the-badge
+[contributors-url]: https://github.com/ClinicalSuppression/crispy-bills/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/ClinicalSuppression/crispy-bills.svg?style=for-the-badge
+[forks-url]: https://github.com/ClinicalSuppression/crispy-bills/network/members
+[stars-shield]: https://img.shields.io/github/stars/ClinicalSuppression/crispy-bills.svg?style=for-the-badge
+[stars-url]: https://github.com/ClinicalSuppression/crispy-bills/stargazers
+[issues-shield]: https://img.shields.io/github/issues/ClinicalSuppression/crispy-bills.svg?style=for-the-badge
+[issues-url]: https://github.com/ClinicalSuppression/crispy-bills/issues
+[license-shield]: https://img.shields.io/github/license/ClinicalSuppression/crispy-bills.svg?style=for-the-badge
+[license-url]: https://github.com/ClinicalSuppression/crispy-bills/blob/main/LICENSE
+[CSharp-shield]: https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white
+[CSharp-url]: https://learn.microsoft.com/dotnet/csharp/
+[NET-shield]: https://img.shields.io/badge/.NET-512BD4?style=for-the-badge&logo=dotnet&logoColor=white
+[NET-url]: https://dotnet.microsoft.com/
+[SQLite-shield]: https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white
+[SQLite-url]: https://www.sqlite.org/
