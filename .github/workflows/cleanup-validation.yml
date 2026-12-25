@@ -18,7 +18,7 @@ jobs:
         with:
           dotnet-version: |
             8.0.x
-            9.0.x
+            9.0.321
       - name: Build desktop
         run: dotnet build CrispyBills.sln -c Release
       - name: Run parity checks
@@ -27,7 +27,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Pin SDK 9 for Android diagnostic
+        shell: pwsh
+        run: |
+          dotnet new globaljson --sdk-version 9.0.321 --roll-forward disable
+          if ($LASTEXITCODE -ne 0 -or (dotnet --version) -ne '9.0.321') { throw 'Expected SDK 9.0.321' }
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android --skip-manifest-update
       - name: Build Android debug for validation only
-        run: dotnet build CrispyBills.Mobile.Android/CrispyBills.Mobile.Android.csproj -f net9.0-android -c Debug
+        run: dotnet build CrispyBills.Mobile.Android/CrispyBills.Mobile.Android.csproj -f net9.0-android -c Debug -p:TargetFrameworks=net9.0-android
