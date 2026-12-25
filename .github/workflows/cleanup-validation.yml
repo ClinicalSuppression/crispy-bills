@@ -1,0 +1,33 @@
+name: Verify cleanup (temporary branch)
+
+on:
+  push:
+    branches:
+      - fix/cleanup-verify
+
+permissions:
+  contents: read
+
+jobs:
+  windows-and-android:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+      - name: Build desktop
+        run: dotnet build CrispyBills.sln -c Release
+      - name: Run parity checks
+        run: dotnet test CrispyBills.Mobile.ParityTests/CrispyBills.Mobile.ParityTests.csproj -c Release --no-build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android --skip-manifest-update
+      - name: Build Android debug for validation only
+        run: dotnet build CrispyBills.Mobile.Android/CrispyBills.Mobile.Android.csproj -f net9.0-android -c Debug
