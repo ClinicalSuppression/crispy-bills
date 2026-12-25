@@ -1,19 +1,12 @@
-name: Build release assets
+name: Build portable Windows ZIP (optional)
 
-# Builds the Windows portable zip on a GitHub Windows runner and
-# attaches it to the release. This repo has no installer script, so
-# there is no installer step. Runs when a release is published, or by
-# hand from the Actions tab with a release tag. Nothing is stored as
-# a workflow artifact; the zip goes straight to the release, so this
-# uses no Actions artifact storage.
-
+# Manual legacy portable ZIP only. Versioned EXE and APK releases use
+# the Release Build (Windows + Android) workflow.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build and upload to"
+        description: Existing release tag to build and upload to
         required: true
         type: string
 
@@ -27,25 +20,25 @@ jobs:
       - name: Check out the release tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.event.release.tag_name }}
-
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
       - name: Set up .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-
       - name: Publish the app (framework-dependent, win-x64)
         shell: pwsh
         run: dotnet publish CrispyBills.csproj -c Release -r win-x64 --self-contained false
-
       - name: Zip the portable build
         shell: pwsh
         run: Compress-Archive -Path "bin\Release\net8.0-windows\win-x64\publish\*" -DestinationPath "CrispyBills-portable-win-x64.zip"
-
-      - name: Attach the zip to the release
+      - name: Attach the zip to the existing release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          $tag = "${{ inputs.tag || github.event.release.tag_name }}"
-          gh release upload $tag "CrispyBills-portable-win-x64.zip" --clobber
+          $tag = $env:RELEASE_TAG
+          if ($tag -cnotmatch '^v\d+\.\d+\.\d+$') { throw 'Use an existing vX.Y.Z tag.' }
+          gh release upload $tag "CrispyBills-portable-win-x64.zip"
+          if ($LASTEXITCODE -ne 0) { throw 'Upload failed; no existing asset was overwritten.' }

@@ -1,11 +1,6 @@
 # Android Signing And Distribution
 
-This repo can build Android in two modes in GitHub Actions:
-
-- Unsigned APK (if signing secrets are not configured)
-- Signed APK + signed AAB (if signing secrets are configured)
-
-The workflow file is [ .github/workflows/release-build.yml ](.github/workflows/release-build.yml).
+I use GitHub Actions to build a signed APK for GitHub Releases. The release workflow refuses to build Android for distribution if any of the four signing secrets are missing. The separate Google Play workflow remains available for a future signed AAB upload.
 
 ## 1. Create A Release Keystore
 
@@ -34,19 +29,16 @@ In GitHub repository settings, add these secrets:
 - ANDROID_KEY_ALIAS: key alias (example: crispybills)
 - ANDROID_KEY_PASSWORD: key password
 
-## 4. Trigger A Release Build
+## 4. Build a release
 
-- Push a tag like v1.0.0
-- Or run the workflow manually
-
-Tag builds publish artifacts to a GitHub Release automatically.
+I create or select an existing `vX.Y.Z` tag whose version matches `VERSION`, then run [Release Build (Windows + Android)](../.github/workflows/release-build.yml) from the Actions tab. I choose Android or both targets and `verify-only` to check the build without publishing. The `draft` option attaches the verified package and checksum to a draft release. I select `publish` only when I want to make the release or new assets public. No existing downloads are overwritten.
 
 ## 5. Use APK vs AAB
 
 - APK: direct install/testing and GitHub downloads
 - AAB: Google Play Store upload format
 
-For Play Store distribution, upload the signed .aab output from workflow artifacts or the GitHub Release assets.
+The [manual Google Play workflow](../.github/workflows/play-upload.yml) handles the separate AAB when I am ready to distribute through Play. The GitHub release workflow generates no AAB.
 
 ## 6. Versioning For Store Releases
 
